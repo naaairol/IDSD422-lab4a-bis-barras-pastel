@@ -40,11 +40,19 @@ def main():
     #         Pista: pd.read_csv("data/ventas_diarias.csv")
     # ------------------------------------------------------------------
 
+    ventas = pd.read_csv("data/ventas_diarias.csv")
+
     # ------------------------------------------------------------------
     # TODO 2: tablas de frecuencia (absoluta y relativa) por región y sucursal
     #         Pista: value_counts() y value_counts(normalize=True)
     #         Verifica que las absolutas suman 280 y las relativas 1.0.
     # ------------------------------------------------------------------
+    
+    dias_region = ventas["region"].value_counts()
+    dias_region_rel = ventas["region"].value_counts(normalize=True)
+
+    dias_suc = ventas["sucursal"].value_counts()
+    dias_suc_rel = ventas["sucursal"].value_counts(normalize=True)
 
     # ------------------------------------------------------------------
     # TODO 3: barras de días por región
@@ -53,6 +61,20 @@ def main():
     #         - escala desde cero (set_ylim(0, 200))
     #         - guardar con guardar(fig, "barras_dias_region")
     # ------------------------------------------------------------------
+    
+    # Creación del gráfico vacío
+    fig, ax = plt.subplots(figsize=(6,3.8))
+    dias_region.plot(kind = "bar", color = AZUL, edgecolor = ORO,ax = ax)
+
+    # Propiedades del ax
+    ax.set_title("Días de venta por región")
+    ax.set_xlabel("Región")
+    ax.set_ylabel("Días registrados")
+    ax.set_ylim(0, 200)
+    ax.tick_params(axis = "x", rotation = 45)
+
+    # Guardo el grafico
+    guardar(fig, "barras_dias_region")
 
     # ------------------------------------------------------------------
     # TODO 4: barras de días por sucursal
@@ -61,12 +83,28 @@ def main():
     #         - guardar con guardar(fig, "barras_dias_sucursal")
     # ------------------------------------------------------------------
 
+    # Barras por sucursal (horizontales)
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    dias_suc.plot(kind = "barh", color = AZUL, edgecolor = ORO,ax = ax)
+    ax.set_title("Dias de venta por sucursal")
+    ax.set_xlabel("Días registrados")
+    ax.set_xlim(0, 60)
+    ax.set_ylabel("")
+
+    # Guardo el grafico
+    guardar(fig, "barras_dias_sucursal")
+
     # ------------------------------------------------------------------
     # TODO 5: volumen por región y por sucursal
     #         Pista: ventas.groupby("region")["ventas"].sum()
     #                ventas.groupby("sucursal")["ventas"].sum()
     #         Calcula también la venta media por día (volumen / días).
     # ------------------------------------------------------------------
+
+    ventas_region = ventas.groupby("region")["ventas"].sum()
+    ventas_suc = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=True)
+
+    venta_media_dia = ventas_suc/dias_suc
 
     # ------------------------------------------------------------------
     # TODO 6: barras de volumen
@@ -77,6 +115,34 @@ def main():
     #         - guardar "barras_volumen_region" y "barras_volumen_sucursal".
     # ------------------------------------------------------------------
 
+    # Creación del gráfico vacío región
+    fig, ax = plt.subplots(figsize=(6,3.8))
+    ventas_region.plot(kind = "bar", color = AZUL, edgecolor = ORO,ax = ax)
+
+    # Propiedades del ax
+    ax.set_title("Ventas por región")
+    ax.set_xlabel("Región")
+    ax.set_ylabel("Ventas (USD)")
+    ax.set_ylim(bottom=0)
+    ax.yaxis.set_major_formatter("{x:,.0f}")
+    ax.tick_params(axis = "x", rotation = 45)
+
+    # Guardo el grafico
+    guardar(fig, "barras_volumen_region")   
+
+    # Creación del gráfico vacío sucursal
+    fig, ax = plt.subplots(figsize=(6,3.8))
+    ventas_suc.plot(kind = "barh", color = AZUL, edgecolor = ORO,ax = ax)
+
+    # Propiedades del ax
+    ax.set_title("Ventas por sucursal")
+    ax.set_ylabel("")
+    ax.set_xlabel("Ventas (USD)")
+    ax.tick_params(axis = "x", rotation = 45)
+
+    # Guardo el grafico
+    guardar(fig, "barras_volumen_sucursal")   
+
     # ------------------------------------------------------------------
     # TODO 7: pastel de región (2 categorías)
     #         - `plot(kind="pie", autopct="%.1f%%", startangle=90)`
@@ -85,6 +151,15 @@ def main():
     #         - En el informe: ¿aporta algo frente a las barras?
     # ------------------------------------------------------------------
 
+    # Pastel para regiones
+    fig, ax = plt.subplots(figsize=(5, 4))
+    dias_region.plot(kind = "pie", autopct="%.1f%%", startangle = 90, colors=[AZUL, ORO], ax = ax)
+    ax.set_title("Proporción de días por región")
+    ax.set_ylabel("")
+
+    # Guardo el grafico
+    guardar(fig, "pastel_dias_region")
+
     # ------------------------------------------------------------------
     # TODO 8: pastel de sucursal (5 categorías)
     #         - mismo esquema, con la participación por volumen
@@ -92,10 +167,21 @@ def main():
     #         - En el informe: ¿se distingue la porción mayor de la segunda?
     # ------------------------------------------------------------------
 
+    # Pastel para sucursales
+    fig, ax = plt.subplots(figsize=(5, 4))
+    dias_suc.plot(kind = "pie", autopct = "%.1f%%", startangle = 90, colors=[AZUL, ORO, "green", "brown", "orange"], ax = ax)
+    ax.set_title("Proporción de días por sucursal")
+    ax.set_ylabel("")
+
+    # Guardo el grafico
+    guardar(fig, "pastel_volumen_sucursal")
+
     # ------------------------------------------------------------------
     # TODO 9: imprime las tablas de referencia y confirma los 6 gráficos
     #         Pista: print(pd.DataFrame({...})) y un print final.
     # ------------------------------------------------------------------
+
+
 
     print(f"Listo: revisa los gráficos en {SALIDA}/")
 
