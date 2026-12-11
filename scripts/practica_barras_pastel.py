@@ -101,7 +101,7 @@ def main():
     #         Calcula también la venta media por día (volumen / días).
     # ------------------------------------------------------------------
 
-    ventas_region = ventas.groupby("region")["ventas"].sum()
+    ventas_region = ventas.groupby("region")["ventas"].sum().sort_values(ascending=False)
     media_region = ventas_region / dias_region
 
     ventas_suc = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=True)
@@ -139,6 +139,7 @@ def main():
     ax.set_title("Ventas por sucursal")
     ax.set_ylabel("")
     ax.set_xlabel("Ventas (USD)")
+    ax.xaxis.set_major_formatter("{x:,.0f}")
     ax.tick_params(axis = "x", rotation = 45)
 
     # Guardo el grafico
