@@ -102,9 +102,10 @@ def main():
     # ------------------------------------------------------------------
 
     ventas_region = ventas.groupby("region")["ventas"].sum()
-    ventas_suc = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=True)
+    media_region = ventas_region / dias_region
 
-    venta_media_dia = ventas_suc/dias_suc
+    ventas_suc = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=True)
+    media_suc = ventas_suc / dias_suc
 
     # ------------------------------------------------------------------
     # TODO 6: barras de volumen
@@ -169,19 +170,31 @@ def main():
 
     # Pastel para sucursales
     fig, ax = plt.subplots(figsize=(5, 4))
-    dias_suc.plot(kind = "pie", autopct = "%.1f%%", startangle = 90, colors=[AZUL, ORO, "green", "brown", "orange"], ax = ax)
-    ax.set_title("Proporción de días por sucursal")
+    ventas_suc.plot(kind = "pie", autopct = "%.1f%%", startangle = 90, colors=[AZUL, ORO, "green", "brown", "orange"], ax = ax)
+    ax.set_title("Proporción de ventas por sucursal")
     ax.set_ylabel("")
 
     # Guardo el grafico
     guardar(fig, "pastel_volumen_sucursal")
-
+    
     # ------------------------------------------------------------------
     # TODO 9: imprime las tablas de referencia y confirma los 6 gráficos
     #         Pista: print(pd.DataFrame({...})) y un print final.
     # ------------------------------------------------------------------
 
+    print("Tabla de referencia por región:")
+    print(pd.DataFrame({
+        "Dias": dias_region,
+        "Volumen": ventas_region,
+        "Media diaria": media_region,
+    }).round(2))
 
+    print("\nTabla de referencia por sucursal:")
+    print(pd.DataFrame({
+        "Dias": dias_suc,
+        "Volumen": ventas_suc,
+        "Media diaria": media_suc,
+    }).round(2))
 
     print(f"Listo: revisa los gráficos en {SALIDA}/")
 
